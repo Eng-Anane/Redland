@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --app-bg: #070709;
+  --surface-1: #101015;
+  --surface-2: #17171f;
+  --crimson: #dc2626;
+  --crimson-glow: rgba(220, 38, 38, 0.35);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: var(--app-bg);
+  color: #f4f4f5;
+  font-family: 'Cairo', 'Oswald', system-ui, -apple-system, sans-serif;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+}
+
+/* Android Material-inspired touch targets & surfaces */
+.android-card {
+  background: linear-gradient(180deg, rgba(24, 24, 31, 0.94) 0%, rgba(14, 14, 19, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.android-input {
+  min-height: 44px;
+  background-color: #09090d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.android-input:focus {
+  outline: none;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+}
+
+.touch-target {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Bottom Navigation Pill */
+.bottom-nav-item {
+  position: relative;
+  color: #a1a1aa;
+  transition: color 0.2s ease, transform 0.12s ease;
+}
+
+.bottom-nav-item:active {
+  transform: scale(0.95);
+}
+
+.bottom-nav-item .nav-pill {
+  width: 52px;
+  height: 30px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.bottom-nav-item.is-active {
+  color: #fca5a5;
+}
+
+.bottom-nav-item.is-active .nav-pill {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.34), rgba(153, 27, 27, 0.24));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.24), 0 4px 12px rgba(220, 38, 38, 0.22);
+}
+
+/* Redland Poster Table (signature design preserved & sharpened for offline) */
+.redland-poster {
+  background: linear-gradient(180deg, #1f0608 0%, #0d0d12 36%, #050507 100%);
+  border: 3px solid #dc2626;
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.9);
+  position: relative;
+}
+
+.redland-poster::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.redland-header-banner {
+  background: linear-gradient(180deg, #1b0405 0%, #0b0304 58%, #070709 100%);
+  border-bottom: 2px solid #ef4444;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.18), 0 6px 18px rgba(0, 0, 0, 0.75);
+}
+
+.poster-corner-slash-left {
+  position: absolute;
+  top: -12px;
+  left: -18px;
+  width: 64px;
+  height: 110px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.75), rgba(153, 27, 27, 0.25));
+  transform: rotate(-32deg);
+  border-right: 2px solid rgba(248, 113, 113, 0.7);
+}
+
+.poster-corner-slash-right {
+  position: absolute;
+  top: -12px;
+  right: -18px;
+  width: 64px;
+  height: 110px;
+  background: linear-gradient(270deg, rgba(220, 38, 38, 0.75), rgba(153, 27, 27, 0.25));
+  transform: rotate(32deg);
+  border-left: 2px solid rgba(248, 113, 113, 0.7);
+}
+
+.redland-title-text {
+  font-family: 'Georgia', 'Times New Roman', 'Cinzel', serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #ffffff 12%, #e4e4e7 54%, #9ca3af 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.95));
+}
+
+/* html2canvas fallback compatibility when background-clip:text struggles */
+.is-capturing .redland-title-text {
+  background: none;
+  -webkit-text-fill-color: #f4f4f5;
+  color: #f4f4f5;
+  filter: none;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.95);
+}
+
+.is-capturing svg {
+  filter: none !important;
+}
+
+.redland-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+.redland-table thead th {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 52%, #450a0a 100%);
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  padding: 11px 6px;
+  font-size: 0.9rem;
+  line-height: 1.18;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.redland-table tbody tr:nth-child(odd) {
+  background-color: rgba(12, 12, 15, 0.96);
+}
+
+.redland-table tbody tr:nth-child(even) {
+  background-color: rgba(24, 24, 29, 0.96);
+}
+
+.redland-table tbody td {
+  border: 1px solid rgba(220, 38, 38, 0.72);
+  padding: 7px 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  height: 36px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.redland-table tbody td.cell-white {
+  color: #f8fafc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.redland-table tbody td.cell-server {
+  color: #f87171;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+}
+
+.redland-table tbody tr.empty-filler-row td {
+  height: 34px;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(239, 68, 68, 0.03) 50%, transparent 100%);
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}

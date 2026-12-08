@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Redland Extractor</string>
+    <string name="title_activity_main">Redland Extractor</string>
+    <string name="package_name">com.redland.extractor</string>
+    <string name="custom_url_scheme">com.redland.extractor</string>
+</resources>

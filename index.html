@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Redland Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body class="min-h-screen bg-[#070709] text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 inset-x-3 sm:left-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Android Top App Bar -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0b10]/95 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 flex items-center justify-center shadow-lg shadow-red-900/40 border border-red-400/30">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M10 44L6 20L21 31L32 14L43 31L58 20L54 44H10Z" fill="#ffffff"/>
+            <rect x="10" y="47" width="44" height="5" rx="2.5" fill="#fca5a5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">Redland Extractor</h1>
+            <span id="online-mode-badge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">Online Only</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-zinc-400 truncate">جاهز لاستخراج الإحصائيات • 0 سجل</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="ocr-status-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-white/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> جاهز
+        </span>
+        <button type="button" id="header-save-png-btn" class="touch-target px-3 py-1.5 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 active:scale-95 text-white text-xs font-extrabold shadow-lg shadow-red-900/35 border border-red-400/25 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-image"></i>
+          <span>حفظ PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-3.5 py-4 space-y-4">
+
+    <!-- TAB 1: SCAN & SETTINGS -->
+    <section id="tab-scan" class="tab-panel space-y-4">
+      <!-- Hero Upload Card -->
+      <div class="android-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="absolute -top-16 -left-16 w-40 h-40 rounded-full bg-red-600/10 blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-red-500"></i>
+              استخراج لقطات شاشة ADMIN PANEL
+            </h2>
+            <p class="text-[11px] text-zinc-400 mt-0.5">يعمل عبر الإنترنت فقط — يتطلب اتصالاً نشطاً لتحميل محرك القراءة والخطوط</p>
+          </div>
+          <button type="button" id="clear-images-btn" class="touch-target px-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-red-400 active:bg-white/5 transition hidden">
+            مسح الصور
+          </button>
+        </div>
+
+        <!-- Hidden file inputs -->
+        <input type="file" id="file-input" accept="image/*" multiple class="hidden" />
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
+
+        <!-- Drop Zone -->
+        <div id="drop-zone" class="rounded-2xl border-2 border-dashed border-zinc-700/80 hover:border-red-500/80 bg-[#08080c] p-4 sm:p-6 text-center transition cursor-pointer">
+          <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-red-600/15 border border-red-500/30 flex items-center justify-center text-red-400 text-xl">
+            <i class="fa-solid fa-images"></i>
+          </div>
+          <p class="text-sm font-bold text-zinc-100">اختر لقطات الشاشة لقراءتها تلقائياً</p>
+          <p class="text-[11px] text-zinc-400 mt-1 mb-4">يمكنك تحديد عدة صور دفعة واحدة من المعرض أو التقاط صورة مباشرة</p>
+
+          <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
+            <button type="button" id="pick-gallery-btn" class="touch-target px-3 py-2.5 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-photo-film"></i>
+              <span>من المعرض</span>
+            </button>
+            <button type="button" id="pick-camera-btn" class="touch-target px-3 py-2.5 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700 active:scale-[0.98] text-zinc-100 text-xs font-bold border border-white/10 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-camera"></i>
+              <span>الكاميرا</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div id="progress-wrapper" class="hidden mt-4 bg-[#09090d] border border-red-500/25 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span id="progress-label" class="text-zinc-200 font-bold flex items-center gap-2">
+              <i class="fa-solid fa-spinner fa-spin text-red-400"></i>
+              <span>جاري التحليل...</span>
+            </span>
+            <span id="progress-percent" class="text-red-400 font-mono font-extrabold">0%</span>
+          </div>
+          <div class="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-red-600 via-red-500 to-amber-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Processed Thumbnails -->
+        <div id="thumbnails-section" class="hidden mt-4 pt-4 border-t border-white/10">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-zinc-300">
+              اللقطات المعالجة (<span id="uploaded-count">0</span>)
+            </span>
+            <button type="button" id="goto-data-from-scan" class="text-xs font-bold text-red-400 hover:text-red-300 flex items-center gap-1">
+              <span>مراجعة البيانات</span>
+              <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            </button>
+          </div>
+          <div id="thumbnails-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Table & Server Settings Card -->
+      <div class="android-card rounded-3xl p-4 sm:p-5">
+        <h2 class="text-sm font-extrabold text-white flex items-center gap-2 mb-3.5">
+          <i class="fa-solid fa-sliders text-red-500"></i>
+          إعدادات السيرفر والتاريخ والجدول
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="server-name-input" class="block text-[11px] font-bold text-zinc-400 mb-1.5">اسم السيرفر</label>
+            <input type="text" id="server-name-input" value="Redland" class="android-input w-full px-3.5 rounded-2xl text-sm font-bold text-white" />
+          </div>
+
+          <div>
+            <label for="global-date-input" class="block text-[11px] font-bold text-zinc-400 mb-1.5">التاريخ الموحد</label>
+            <div class="flex gap-2">
+              <input type="text" id="global-date-input" value="2026/12/08" dir="ltr" class="android-input flex-1 px-3.5 rounded-2xl text-sm font-mono text-white text-center" />
+              <button type="button" id="today-date-btn" class="touch-target px-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-zinc-200 border border-white/10 shrink-0 transition">
+                اليوم
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="empty-rows-input" class="block text-[11px] font-bold text-zinc-400 mb-1.5">صفوف فارغة إضافية</label>
+            <div class="flex items-center gap-2">
+              <button type="button" id="empty-rows-dec" class="touch-target w-11 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white font-bold border border-white/10">-</button>
+              <input type="number" id="empty-rows-input" value="15" min="0" max="40" class="android-input flex-1 px-3 rounded-2xl text-sm font-mono font-bold text-white text-center" />
+              <button type="button" id="empty-rows-inc" class="touch-target w-11 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white font-bold border border-white/10">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="sort-select" class="block text-[11px] font-bold text-zinc-400 mb-1.5">ترتيب الصفوف</label>
+            <select id="sort-select" class="android-input w-full px-3.5 rounded-2xl text-sm font-bold text-white">
+              <option value="name_asc">الاسم (A-Z)</option>
+              <option value="rating_desc">الأعلى تقييماً</option>
+              <option value="flags_desc">الأكثر بلاغات أسبوعية</option>
+              <option value="flagged_desc">الأعلى Flagged</option>
+              <option value="none">حسب الإضافة</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATA EDITOR -->
+    <section id="tab-data" class="tab-panel hidden space-y-4">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="android-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-zinc-400 font-semibold">عدد السجلات</div>
+          <div id="kpi-count" class="text-lg font-extrabold text-white font-mono mt-0.5">0</div>
+        </div>
+        <div class="android-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-zinc-400 font-semibold">متوسط التقييم</div>
+          <div id="kpi-avg-rating" class="text-lg font-extrabold text-amber-300 font-mono mt-0.5">0.00</div>
+        </div>
+        <div class="android-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-zinc-400 font-semibold">البلاغات الأسبوعية</div>
+          <div id="kpi-total-flags" class="text-lg font-extrabold text-red-400 font-mono mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Action Bar -->
+      <div class="android-card rounded-3xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[180px]">
+            <i class="fa-solid fa-magnifying-glass text-zinc-500 text-xs absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="search-rows-input" placeholder="ابحث باسم المشرف..." class="android-input w-full pr-9 pl-3.5 rounded-2xl text-xs font-bold text-white" />
+          </div>
+          <button type="button" id="add-row-btn" class="touch-target px-3.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 active:scale-95 text-emerald-300 border border-emerald-500/35 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>إضافة</span>
+          </button>
+          <button type="button" id="clear-rows-btn" class="touch-target px-3.5 rounded-2xl bg-red-600/15 hover:bg-red-600/25 active:scale-95 text-red-300 border border-red-500/30 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>تفريغ</span>
+          </button>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="editor-cards" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POSTER PREVIEW & NATIVE EXPORT -->
+    <section id="tab-poster" class="tab-panel hidden space-y-4">
+      <!-- Poster Header Controls -->
+      <div class="android-card rounded-3xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-crown text-red-500"></i>
+          <span class="text-xs sm:text-sm font-extrabold text-white">معاينة بوستر Redland</span>
+        </div>
+        <button type="button" id="toggle-poster-fit-btn" class="touch-target px-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-xs font-bold text-zinc-200 border border-white/10 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+          <span id="poster-fit-label">الحجم الكامل</span>
+        </button>
+      </div>
+
+      <!-- Poster Stage -->
+      <div id="poster-stage" dir="ltr" class="android-card rounded-3xl p-2.5 sm:p-4 overflow-x-auto">
+        <div id="poster-scale-wrapper" class="origin-top-left mx-auto">
+          <div id="redland-capture-target" class="redland-poster min-w-[600px] rounded-xl overflow-hidden" dir="ltr">
+            <div class="redland-header-banner relative py-3.5 px-6 flex items-center justify-center gap-5 overflow-hidden">
+              <div class="poster-corner-slash-left pointer-events-none"></div>
+              <div class="poster-corner-slash-right pointer-events-none"></div>
+
+              <svg class="w-12 h-12 shrink-0 drop-shadow-[0_2px_6px_rgba(239,68,68,0.7)]" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="crownGradL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff3b3b"/>
+                    <stop offset="55%" stop-color="#b91c1c"/>
+                    <stop offset="100%" stop-color="#450a0a"/>
+                  </linearGradient>
+                </defs>
+                <path d="M8 46L4 18L20 30L32 12L44 30L60 18L56 46H8Z" fill="url(#crownGradL)" stroke="#fca5a5" stroke-width="2"/>
+                <rect x="8" y="48" width="48" height="6" rx="2" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+              </svg>
+
+              <h2 id="poster-server-title" class="redland-title-text text-5xl tracking-wide select-none">
+                Redland
+              </h2>
+
+              <svg class="w-12 h-12 shrink-0 drop-shadow-[0_2px_6px_rgba(239,68,68,0.7)]" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="crownGradR" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff3b3b"/>
+                    <stop offset="55%" stop-color="#b91c1c"/>
+                    <stop offset="100%" stop-color="#450a0a"/>
+                  </linearGradient>
+                </defs>
+                <path d="M8 46L4 18L20 30L32 12L44 30L60 18L56 46H8Z" fill="url(#crownGradR)" stroke="#fca5a5" stroke-width="2"/>
+                <rect x="8" y="48" width="48" height="6" rx="2" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <table class="redland-table">
+              <thead>
+                <tr>
+                  <th style="width: 24%;">Helper</th>
+                  <th style="width: 15%;">Date</th>
+                  <th style="width: 12%;">Server</th>
+                  <th style="width: 16%;">Weekly<br>Average<br>Rating</th>
+                  <th style="width: 11%;">Flagged</th>
+                  <th style="width: 11%;">Weekly<br>Flags</th>
+                  <th style="width: 11%;">Hours</th>
+                </tr>
+              </thead>
+              <tbody id="poster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native Export Actions Card -->
+      <div class="android-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="text-xs font-extrabold text-zinc-300 mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-share-nodes text-red-500"></i>
+          تصدير وحفظ التقرير على الهاتف
+        </h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="export-png-btn" class="touch-target px-3 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-lg shadow-red-900/35 flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-download"></i>
+            <span>حفظ في المعرض PNG</span>
+          </button>
+          <button type="button" id="share-png-btn" class="touch-target px-3 py-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 active:scale-[0.98] text-emerald-200 border border-emerald-500/35 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-share-from-square"></i>
+            <span>مشاركة الصورة</span>
+          </button>
+          <button type="button" id="export-csv-btn" class="touch-target px-3 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-100 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-file-csv text-sky-400"></i>
+            <span>حفظ CSV للتنزيلات</span>
+          </button>
+          <button type="button" id="copy-table-text-btn" class="touch-target px-3 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-zinc-100 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-copy text-amber-400"></i>
+            <span>نسخ الجدول</span>
+          </button>
+        </div>
+        <button type="button" id="share-csv-btn" class="touch-target w-full px-3 py-2.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 active:scale-[0.99] text-zinc-300 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-paper-plane text-sky-400"></i>
+          <span>مشاركة ملف CSV مباشرة</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Android Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0b0b10]/95 backdrop-blur-xl border-t border-white/10" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="max-w-5xl mx-auto grid grid-cols-4 h-[68px] px-2">
+      <button type="button" data-nav-tab="scan" class="bottom-nav-item is-active flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="nav-pill"><i class="fa-solid fa-camera-retro text-sm"></i></span>
+        <span>المسح</span>
+      </button>
+      <button type="button" data-nav-tab="data" class="bottom-nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="nav-pill relative">
+          <i class="fa-solid fa-table-list text-sm"></i>
+          <span id="nav-rows-badge" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </span>
+        <span>البيانات</span>
+      </button>
+      <button type="button" data-nav-tab="poster" class="bottom-nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="nav-pill"><i class="fa-solid fa-crown text-sm"></i></span>
+        <span>البوستر</span>
+      </button>
+      <button type="button" data-nav-tab="quick-save" class="bottom-nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="nav-pill"><i class="fa-solid fa-file-export text-sm"></i></span>
+        <span>تصدير</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- OCR Debug Modal -->
+  <div id="raw-ocr-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#121218] border border-white/10 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bug text-amber-400"></i> النص الخام المستخرج (OCR Debug)
+        </h3>
+        <button type="button" id="close-raw-modal-btn" class="w-9 h-9 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <pre id="modal-raw-text" dir="ltr" class="bg-[#08080b] border border-white/10 rounded-2xl p-3.5 text-xs font-mono text-emerald-300 max-h-72 overflow-y-auto whitespace-pre-wrap"></pre>
+    </div>
+  </div>
+
+  <!-- Export PNG Preview Sheet -->
+  <div id="export-preview-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[#121218] border border-white/10 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          <span id="export-modal-title">الصورة جاهزة</span>
+        </h3>
+        <button type="button" id="close-export-modal-btn" class="w-9 h-9 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p id="export-saved-path-hint" class="text-xs text-zinc-400 mb-3"></p>
+      <div class="overflow-y-auto rounded-2xl border border-white/10 bg-black p-2 flex justify-center">
+        <img id="exported-preview-img" src="" alt="Redland Poster Preview" class="max-w-full h-auto rounded-lg" />
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button type="button" id="modal-save-again-btn" class="touch-target px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-500 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-download"></i>
+          <span>حفظ مرة أخرى</span>
+        </button>
+        <button type="button" id="modal-share-btn" class="touch-target px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-share-nodes"></i>
+          <span>مشاركة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirm-clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#121218] border border-red-500/30 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-white">تفريغ جميع الصفوف؟</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">سيتم حذف كافة السجلات الحالية من المحرر.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="cancel-clear-btn" class="touch-target rounded-2xl bg-zinc-800 text-xs font-bold text-zinc-200">إلغاء</button>
+        <button type="button" id="confirm-clear-btn" class="touch-target rounded-2xl bg-red-600 text-xs font-extrabold text-white">تأكيد التفريغ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online-Only Connectivity Gate Overlay -->
+  <div id="offline-gate-overlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#070709]/95 backdrop-blur-xl p-5">
+    <div class="bg-[#121218] border border-red-500/40 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-3xl bg-red-600/15 border border-red-500/35 text-red-400 flex items-center justify-center">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="2" y1="2" x2="22" y2="22"></line>
+          <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+          <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+          <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path>
+          <path d="M5 13a10 10 0 0 1 5.24-2.76"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="text-base font-extrabold text-white">التطبيق يعمل أونلاين فقط</h2>
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          لا يوجد اتصال نشط بالإنترنت حالياً. يرجى تشغيل Wi-Fi أو بيانات الهاتف للمتابعة واستخدام محرك قراءة الصور.
+        </p>
+      </div>
+      <button type="button" id="retry-online-btn" class="touch-target w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-lg shadow-red-900/35 flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>إعادة التحقق من الاتصال</span>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

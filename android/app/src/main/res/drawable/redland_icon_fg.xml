@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crown centered inside safe zone (30..78) -->
+    <path
+        android:pathData="M31,66L27,42L41,53L54,35L67,53L81,42L77,66Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FCA5A5"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"/>
+    <path
+        android:pathData="M32,69L76,69A2,2 0 0,1 78,71L78,74A2,2 0 0,1 76,76L32,76A2,2 0 0,1 30,74L30,71A2,2 0 0,1 32,69Z"
+        android:fillColor="#FCA5A5"/>
+</vector>

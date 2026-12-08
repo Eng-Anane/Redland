@@ -1,0 +1,14 @@
+{
+  "appId": "com.redland.extractor",
+  "appName": "Redland Extractor",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#09090b",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
