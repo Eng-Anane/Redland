@@ -289,7 +289,9 @@ function renderEditorCards() {
 
   container.querySelectorAll('.delete-row-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.rows = state.rows.filter((r) => r.id !== btn.dataset.delId);
+      const delId = btn.dataset.delId;
+      state.rows = state.rows.filter((r) => r.id !== delId);
+      state.uploadedImages = state.uploadedImages.filter((img) => img.id !== delId);
       persistState();
       renderAll();
     });
@@ -430,6 +432,48 @@ async function enforceOnlineOnly(showFeedback = false) {
   return online;
 }
 
+async function computeFileFingerprint(file) {
+  try {
+    const buf = await file.arrayBuffer();
+    if (window.crypto?.subtle) {
+      const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+    const bytes = new Uint8Array(buf);
+    let h = 2166136261;
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 16777619);
+    }
+    return `fnv_${bytes.length}_${(h >>> 0).toString(16)}`;
+  } catch (_) {
+    return `meta_${file.name}_${file.size}_${file.lastModified}`;
+  }
+}
+
+function findDuplicateRow(parsedRow) {
+  const targetHelper = String(parsedRow.helper || '').trim().toLowerCase();
+  const isPlaceholder = !targetHelper || targetHelper.includes('يرجى التعديل');
+  return state.rows.find((existing) => {
+    if (parsedRow.imageHash && existing.imageHash && existing.imageHash === parsedRow.imageHash) {
+      return true;
+    }
+    const existingHelper = String(existing.helper || '').trim().toLowerCase();
+    if (!isPlaceholder && existingHelper === targetHelper) {
+      return true;
+    }
+    return (
+      existingHelper === targetHelper &&
+      String(existing.rating) === String(parsedRow.rating) &&
+      String(existing.flagged) === String(parsedRow.flagged) &&
+      String(existing.weeklyFlags) === String(parsedRow.weeklyFlags) &&
+      String(existing.hours) === String(parsedRow.hours)
+    );
+  });
+}
+
 async function processUploadedFiles(files) {
   const fileList = Array.from(files || []);
   if (fileList.length === 0) return;
@@ -455,8 +499,8 @@ async function processUploadedFiles(files) {
 
   let worker = null;
   try {
-    worker = await createOnlineOcrWorker();
     let extractedCount = 0;
+    let skippedDuplicateCount = 0;
 
     for (let i = 0; i < imageFiles.length; i++) {
       const file = imageFiles[i];
@@ -464,6 +508,16 @@ async function processUploadedFiles(files) {
       progressLabel.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-red-400"></i><span>تحليل (${i + 1}/${imageFiles.length}): ${escapeHtml(file.name)}</span>`;
       progressPercent.textContent = `${pct}%`;
       progressBar.style.width = `${pct}%`;
+
+      const fileHash = await computeFileFingerprint(file);
+      if (state.rows.some((r) => r.imageHash === fileHash)) {
+        skippedDuplicateCount++;
+        continue;
+      }
+
+      if (!worker) {
+        worker = await createOnlineOcrWorker();
+      }
 
       const { infoPanelUrl, leftListUrl, backupUrl, thumbDataUrl } = await preprocessAdminPanelImage(file);
       const primaryRes = await worker.recognize(infoPanelUrl);
@@ -486,6 +540,13 @@ async function processUploadedFiles(files) {
         { globalDate: state.globalDate, serverName: state.serverName },
         leftListText
       );
+      parsedRow.imageHash = fileHash;
+
+      if (findDuplicateRow(parsedRow)) {
+        skippedDuplicateCount++;
+        continue;
+      }
+
       state.rows.push(parsedRow);
       state.uploadedImages.push({
         id: parsedRow.id,
@@ -502,7 +563,14 @@ async function processUploadedFiles(files) {
     if (statusBadge) statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> تم الاستخراج';
     persistState();
     renderAll();
-    showToast(`تم استخراج بيانات ${extractedCount} صورة أونلاين بنجاح!`, 'success');
+
+    if (extractedCount > 0 && skippedDuplicateCount > 0) {
+      showToast(`تم استخراج ${extractedCount} صورة وتجاهل ${skippedDuplicateCount} مكررة.`, 'success');
+    } else if (extractedCount === 0 && skippedDuplicateCount > 0) {
+      showToast('تم منع التكرار: بيانات هذه الصورة مضافة مسبقاً.', 'info');
+    } else if (extractedCount > 0) {
+      showToast(`تم استخراج بيانات ${extractedCount} صورة أونلاين بنجاح!`, 'success');
+    }
   } catch (err) {
     console.error('Offline OCR failed:', err);
     showToast('تعذر قراءة الصورة تلقائياً، يمكنك التعديل يدوياً في تبويب البيانات.', 'error');
@@ -795,6 +863,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cancel-clear-btn')?.addEventListener('click', () => closeModal('confirm-clear-modal'));
   document.getElementById('confirm-clear-btn')?.addEventListener('click', () => {
     state.rows = [];
+    state.uploadedImages = [];
     persistState();
     renderAll();
     closeModal('confirm-clear-modal');
